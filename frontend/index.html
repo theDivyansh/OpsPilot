@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>OpsPilot</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar">
+        <h1>OpsPilot</h1>
+        <p class="status">Grounded Q&A over your uploaded PDFs</p>
+
+        <label class="upload-box" for="file-input">
+          <span id="upload-label"
+            >Click to upload PDFs<br />(rate cards, SOPs, contracts...)</span
+          >
+        </label>
+        <input
+          type="file"
+          id="file-input"
+          accept="application/pdf"
+          multiple
+          hidden
+        />
+
+        <div id="doc-list" class="doc-list"></div>
+      </aside>
+
+      <main class="main">
+        <section id="chat" class="chat" aria-live="polite">
+          <div id="empty-state" class="empty-state">
+            Upload at least one PDF, then ask a question.
+          </div>
+        </section>
+
+        <form id="input-bar" class="input-bar">
+          <input
+            type="text"
+            id="question-input"
+            placeholder="Ask a question about your documents..."
+            disabled
+          />
+          <button id="send-btn" type="submit" disabled>Send</button>
+        </form>
+      </main>
+    </div>
+
+    <script src="app.js"></script>
+  </body>
+</html>
