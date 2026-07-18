@@ -1,3 +1,16 @@
+"""
+Vector store wrapper around a persistent local Chroma collection.
+
+Chroma is used because it needs zero external infrastructure (embedded,
+file-backed), which matters a lot for a free-tier deploy. Embeddings are
+computed locally via Chroma's built-in ONNX MiniLM embedding function
+(same all-MiniLM-L6-v2 model as sentence-transformers, but running on
+onnxruntime instead of torch). This is a deliberate choice for free-tier
+hosting: torch + sentence-transformers alone uses 400-500MB of RAM just to
+load, which blows past Render/Railway/HF Spaces' 512MB free-tier cap. The
+ONNX path avoids installing torch entirely, cutting both image size and
+runtime memory dramatically, with no external embedding API required.
+"""
 import chromadb
 from chromadb.utils import embedding_functions
 from .config import settings
@@ -6,9 +19,7 @@ from .config import settings
 class VectorStore:
     def __init__(self):
         self.client = chromadb.PersistentClient(path=settings.CHROMA_DIR)
-        self.embed_fn = embedding_functions.SentenceTransformerEmbeddingFunction(
-            model_name=settings.EMBED_MODEL
-        )
+        self.embed_fn = embedding_functions.DefaultEmbeddingFunction()
         self.collection = self.client.get_or_create_collection(
             name="opspilot_docs",
             embedding_function=self.embed_fn,
